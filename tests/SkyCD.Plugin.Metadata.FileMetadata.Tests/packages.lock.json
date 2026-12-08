@@ -71,7 +71,7 @@
       "SkyCD.Text.Encodings": {
         "type": "Transitive",
         "resolved": "1.1.0",
-        "contentHash": "fIk5cmCPxfoeHDdSe2yOsjQ2WO20qDwB/t2GVSJ7isCFXqILEIH3eehBXTzrFMJSHrQ0Pwo+/djY6rDlKAFkfw==",
+        "contentHash": "2wmk+RpMti4phx36QbyHHkBcWM0abreHyLGaGaXcMmghp7+D6ZuP68rRK2DCoA0zeGfjtZ7+LrE2yhZszFgUCA==",
         "dependencies": {
           "UTF.Unknown": "2.8.0"
         }
