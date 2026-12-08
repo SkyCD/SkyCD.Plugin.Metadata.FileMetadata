@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <ItemGroup>
         <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]"/>
+        <PackageReference Include="SkyCD.Text.Encodings" Version="[1.1.0]"/>
     </ItemGroup>
     <ItemGroup>
         <!-- Only the core scan model is shared; container parsers live with the plugins that claim them. -->
