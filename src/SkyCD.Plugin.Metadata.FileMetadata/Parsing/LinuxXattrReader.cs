@@ -2,6 +2,7 @@ using System;
 using System.Runtime.InteropServices;
 using SkyCD.Plugin.MediaMetadata;
 using SkyCD.Plugin.MediaMetadata.Parsing;
+using SkyCD.Text.Encodings;
 
 namespace SkyCD.Plugin.Metadata.FileMetadata.Parsing;
 
@@ -20,12 +21,12 @@ internal static class LinuxXattrReader
     {
         if (ReadAttribute(path, TagsAttribute) is { } tags)
         {
-            scan.AddKeywords(MetadataText.Decode(tags));
+            scan.AddKeywords(MetadataText.Clean(LegacyEncoding.DecodeUtf8OrLatin1(tags)));
         }
 
         if (ReadAttribute(path, CommentAttribute) is { } comment)
         {
-            scan.SetComment(MetadataText.Decode(comment));
+            scan.SetComment(MetadataText.Clean(LegacyEncoding.DecodeUtf8OrLatin1(comment)));
         }
     }
 

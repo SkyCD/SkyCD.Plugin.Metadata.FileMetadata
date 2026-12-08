@@ -143,9 +143,11 @@ public sealed class OsMetadataPluginTests
         Assert.Null(WindowsPropertyReader.ReadInteger(ref unsupported));
     }
 
-    [Fact]
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     [SupportedOSPlatform("linux")]
-    public async Task Linux_XdgExtendedAttributesRoundTrip()
+    public async Task Linux_XdgExtendedAttributesRoundTrip(bool useLatin1)
     {
         if (!OperatingSystem.IsLinux())
         {
@@ -153,13 +155,14 @@ public sealed class OsMetadataPluginTests
         }
 
         using var file = new TemporaryFile(".jpg");
-        Assert.Equal(0, LinuxXattrs.Set(file.Path, "user.xdg.tags", Encoding.UTF8.GetBytes("sunset, beach")));
-        Assert.Equal(0, LinuxXattrs.Set(file.Path, "user.xdg.comment", Encoding.UTF8.GetBytes("From Dolphin")));
+        var encoding = useLatin1 ? Encoding.Latin1 : Encoding.UTF8;
+        Assert.Equal(0, LinuxXattrs.Set(file.Path, "user.xdg.tags", encoding.GetBytes(" café, beach\0 ")));
+        Assert.Equal(0, LinuxXattrs.Set(file.Path, "user.xdg.comment", encoding.GetBytes(" Été\0 ")));
 
         var result = await ReadAsync(file.Path);
 
-        Assert.Equal("sunset; beach", Text(result, FileMetadataSchema.Tags));
-        Assert.Equal("From Dolphin", Text(result, FileMetadataSchema.Comment));
+        Assert.Equal("café; beach", Text(result, FileMetadataSchema.Tags));
+        Assert.Equal("Été", Text(result, FileMetadataSchema.Comment));
     }
 
     [Fact]
