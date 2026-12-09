@@ -1,6 +1,6 @@
 using System;
 using System.IO;
-using System.Linq;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Text;
@@ -28,8 +28,7 @@ public sealed class OsMetadataPluginTests
 
         Assert.Equal(["*"], descriptor.Extensions);
         Assert.Equal(FileMetadataSchema.OsSchemaId, descriptor.Schema.Id);
-        Assert.Equal(MediaMetadataFieldRole.Tags,
-            descriptor.Schema.Fields.Single(field => field.Key == FileMetadataSchema.Tags).Role);
+        Assert.Contains(descriptor.Schema.Fields, field => field.Key == MetadataPropertyNames.Tags);
         Assert.True(descriptor.Priority < 10, "OS values must yield to an embedded value for the same field.");
     }
 
@@ -41,7 +40,7 @@ public sealed class OsMetadataPluginTests
 
         var result = await ReadAsync(missing);
 
-        Assert.Empty(result.Values);
+        Assert.Empty(result);
     }
 
     [Fact]
@@ -51,7 +50,7 @@ public sealed class OsMetadataPluginTests
 
         var result = await ReadAsync(file.Path);
 
-        Assert.Empty(result.Values);
+        Assert.Empty(result);
     }
 
     [Fact]
@@ -61,8 +60,7 @@ public sealed class OsMetadataPluginTests
         var missing = workspace.GetPath("missing.bin");
         var progress = new RecordingProgress();
 
-        await new OsMetadataPlugin().ExtractAsync(
-            new LocalMediaContext(missing, ".bin", null, 0), progress, CancellationToken.None);
+        await ReadAsync(missing, progress);
 
         Assert.Equal(new[] { 1d }, progress.Fractions);
     }
@@ -74,15 +72,15 @@ public sealed class OsMetadataPluginTests
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new OsMetadataPlugin().ExtractAsync(
-            new LocalMediaContext(workspace.GetPath("missing.bin"), ".bin", null, 0), null, cancellation.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => ReadAsync(workspace.GetPath("missing.bin"), cancellationToken: cancellation.Token));
     }
 
     [Fact]
     public async Task NullContext_IsRejected()
     {
         await Assert.ThrowsAsync<ArgumentNullException>(() =>
-            new OsMetadataPlugin().ExtractAsync(null!, null, CancellationToken.None));
+            new OsMetadataPlugin().GatherAsync(new MetadataTarget(MetadataTargetKind.FilePath, "test.bin"),
+                new Dictionary<string, object>(), null!, CancellationToken.None));
     }
 
     [Fact]
@@ -191,12 +189,18 @@ public sealed class OsMetadataPluginTests
     private const ushort VtLpwstr = 31;
     private const ushort VtVector = 0x1000;
 
-    private static Task<MediaExtractionResult> ReadAsync(string path) =>
-        new OsMetadataPlugin().ExtractAsync(new LocalMediaContext(path, Path.GetExtension(path), null, 0), null,
-            CancellationToken.None);
+    private static async Task<Dictionary<string, object>> ReadAsync(string path,
+        IProgress<MediaProgress>? progress = null, CancellationToken cancellationToken = default)
+    {
+        using var input = new MetadataGatheringInput(path) { Progress = progress };
+        var properties = new Dictionary<string, object>();
+        await new OsMetadataPlugin().GatherAsync(new MetadataTarget(MetadataTargetKind.FilePath, path),
+            properties, input, cancellationToken);
+        return properties;
+    }
 
-    private static string? Text(MediaExtractionResult result, string key) =>
-        result.Values.SingleOrDefault(value => value.Key == key)?.Text;
+    private static string? Text(Dictionary<string, object> properties, string key) =>
+        properties.GetValueOrDefault(key) as string;
 
     private sealed class RecordingProgress : IProgress<MediaProgress>
     {

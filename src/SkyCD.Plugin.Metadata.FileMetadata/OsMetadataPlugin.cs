@@ -3,10 +3,8 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
-using SkyCD.Plugin.MediaMetadata;
 using SkyCD.Plugin.Metadata.FileMetadata.Models;
 using SkyCD.Plugin.Metadata.FileMetadata.Parsing;
-using SkyCD.Plugin.MediaMetadata.Models;
 using SkyCD.Plugin.MediaMetadata.Parsing;
 
 namespace SkyCD.Plugin.Metadata.FileMetadata;
@@ -23,43 +21,32 @@ public sealed class OsMetadataPlugin : IMetadataGatherer
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
 
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input) =>
-        input.File is not null && target.Kind == MetadataTargetKind.FilePath;
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+        IDictionary<string, object> properties) =>
+        input.FileName is not null && target.Kind == MetadataTargetKind.FilePath;
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Success(SourceId, null, NoFacts));
-
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
-    {
-        var item = input.File!;
-        var data = await ExtractAsync(new LocalMediaContext(target.Value, item.Extension, item.ContentType, item.Length)
-        {
-            Properties = properties
-        }, input.Progress, cancellationToken).ConfigureAwait(false);
-        return new MetadataGatheringResult(SourceId, null, true, NoFacts, null) { Extraction = data };
-    }
-
-    private static readonly IReadOnlyDictionary<string, string> NoFacts = new Dictionary<string, string>();
+        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
     private const int ProviderPriority = 5;
 
     public MediaDescriptor Descriptor => new(FileMetadataSchema.AnyExtensions, [],
         FileMetadataSchema.Os, Priority: ProviderPriority);
 
-    public Task<MediaExtractionResult> ExtractAsync(
-        LocalMediaContext source,
-        IProgress<MediaProgress>? progress,
-        CancellationToken cancellationToken)
+    public Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(input);
         cancellationToken.ThrowIfCancellationRequested();
+
+        if (!IsSupported(target, input, properties))
+            return Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
         MetadataScan scan;
         try
         {
-            scan = OsMetadataReader.Read(source.Path);
+            scan = OsMetadataReader.Read(target.Value);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
@@ -67,8 +54,14 @@ public sealed class OsMetadataPlugin : IMetadataGatherer
             scan = new MetadataScan();
         }
 
-        progress?.Report(new MediaProgress(1));
-        return Task.FromResult(new MediaExtractionResult(MetadataValues.Build(scan, FileMetadataSchema.Tags,
-            FileMetadataSchema.Comment, FileMetadataSchema.Rating)));
+        input.Progress?.Report(new MediaProgress(1));
+        if (scan.Keywords.Count > 0)
+            properties[FileMetadataSchema.Tags] = string.Join("; ", scan.Keywords);
+        if (scan.Comment is not null)
+            properties[FileMetadataSchema.Comment] = scan.Comment;
+        if (scan.Rating is { } rating)
+            properties[FileMetadataSchema.Rating] = rating;
+
+        return Task.FromResult(MetadataGatheringResult.Success(SourceId));
     }
 }
