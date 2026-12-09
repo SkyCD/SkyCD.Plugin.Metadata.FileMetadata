@@ -14,7 +14,7 @@ public static class FileMetadataSchema
     public const string OsSchemaId = "skycd.file.os-metadata";
     public const int OsSchemaVersion = 1;
 
-    public const string Tags = "Tags";
+    public const string Tags = MetadataPropertyNames.Tags;
     public const string Comment = "Comment";
     public const string Rating = "Rating";
 
@@ -24,8 +24,8 @@ public static class FileMetadataSchema
     public static MediaMetadataSchema Os { get; } =
         new(OsSchemaId, OsSchemaVersion,
         [
-            new MediaMetadataField(Tags, MediaMetadataType.Text, Role: MediaMetadataFieldRole.Tags),
-            new MediaMetadataField(Comment, MediaMetadataType.Text),
-            new MediaMetadataField(Rating, MediaMetadataType.Integer)
+            new MediaMetadataField(Tags),
+            new MediaMetadataField(Comment),
+            new MediaMetadataField(Rating)
         ]);
 }
