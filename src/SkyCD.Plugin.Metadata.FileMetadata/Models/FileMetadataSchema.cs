@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
 
@@ -12,11 +13,11 @@ public static class FileMetadataSchema
 {
     /// <summary>Tags, comment and rating a user assigned through the operating system.</summary>
     public const string OsSchemaId = "skycd.file.os-metadata";
-    public const int OsSchemaVersion = 1;
+    public const int OsSchemaVersion = 2;
 
-    public const string Tags = MetadataPropertyNames.Tags;
-    public const string Comment = "Comment";
-    public const string Rating = "Rating";
+    public const string Tags = KnownPropertyKeys.Tags;
+    public const string Comment = KnownPropertyKeys.Comment;
+    public const string Rating = KnownPropertyKeys.Rating;
 
     /// <summary>OS-assigned metadata can exist next to any file a user catalogues.</summary>
     public static readonly IReadOnlyList<string> AnyExtensions = ["*"];

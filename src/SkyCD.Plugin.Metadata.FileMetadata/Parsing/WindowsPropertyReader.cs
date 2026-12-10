@@ -1,9 +1,8 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
-using SkyCD.Plugin.MediaMetadata;
-using SkyCD.Plugin.MediaMetadata.Parsing;
 
 namespace SkyCD.Plugin.Metadata.FileMetadata.Parsing;
 
@@ -16,6 +15,8 @@ namespace SkyCD.Plugin.Metadata.FileMetadata.Parsing;
 [SupportedOSPlatform("windows")]
 internal static class WindowsPropertyReader
 {
+    private const int MaxTagsPerArray = 64;
+
     private const uint GpsDefault = 0x00000000;
     private const uint GpsBestEffort = 0x00000040;
 
@@ -26,6 +27,17 @@ internal static class WindowsPropertyReader
     private const ushort VtLpwstr = 31;
     private const ushort VtVector = 0x1000;
 
+    private static long? ToStars(int? value) => value switch
+    {
+        null or <= 0 => null,
+        <= 5 => value.Value,
+        <= 12 => 1,
+        <= 37 => 2,
+        <= 62 => 3,
+        <= 87 => 4,
+        _ => 5
+    };
+
     private static readonly Guid PropertyStoreIid = new("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99");
     private static readonly Guid SummaryInformation = new("F29F85E0-4FF9-1068-AB91-08002B27B3D9");
     private static readonly Guid ShellRating = new("64440492-4C8B-11D1-8B70-080036B11A03");
@@ -34,7 +46,7 @@ internal static class WindowsPropertyReader
     private static readonly PropertyKey CommentKey = new(SummaryInformation, 6);
     private static readonly PropertyKey RatingKey = new(ShellRating, 9);
 
-    public static void Read(string path, MetadataScan scan)
+    public static void Read(string path, PropertiesCollection properties)
     {
         IPropertyStore? store = null;
         try
@@ -50,18 +62,18 @@ internal static class WindowsPropertyReader
             {
                 foreach (var keyword in ReadStrings(ref keywords))
                 {
-                    scan.AddKeywords(keyword);
+                    properties[KnownPropertyKeys.Tags] = keyword;
                 }
             }
 
             if (TryGetValue(store, CommentKey, out var comment))
             {
-                scan.SetComment(ReadString(ref comment));
+                properties[KnownPropertyKeys.Comment] = ReadString(ref comment);
             }
 
             if (TryGetValue(store, RatingKey, out var rating))
             {
-                scan.SetRating(ReadInteger(ref rating));
+                properties[KnownPropertyKeys.Rating] = ToStars(ReadInteger(ref rating));
             }
         }
         catch (Exception exception) when (exception is COMException or InvalidCastException or NotSupportedException)
@@ -90,8 +102,8 @@ internal static class WindowsPropertyReader
             if (value.VariantType == (VtVector | VtLpwstr))
             {
                 var array = value.StringArray;
-                var values = new List<string>((int)Math.Min(array.Count, MetadataScan.MaxTagCount));
-                for (var index = 0; index < array.Count && values.Count < MetadataScan.MaxTagCount; index++)
+                var values = new List<string>((int)Math.Min(array.Count, MaxTagsPerArray));
+                for (var index = 0; index < array.Count && values.Count < MaxTagsPerArray; index++)
                 {
                     var pointer = Marshal.ReadIntPtr(array.Values, index * IntPtr.Size);
                     var text = Marshal.PtrToStringUni(pointer);

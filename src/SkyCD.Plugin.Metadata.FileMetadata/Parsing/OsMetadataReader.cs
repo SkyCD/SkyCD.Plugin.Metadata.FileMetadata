@@ -1,15 +1,14 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
-using SkyCD.Plugin.MediaMetadata;
-using SkyCD.Plugin.MediaMetadata.Parsing;
 
 namespace SkyCD.Plugin.Metadata.FileMetadata.Parsing;
 
 /// <summary>Dispatches to the reader of the operating system the host runs on.</summary>
 internal static class OsMetadataReader
 {
-    public static MetadataScan Read(string path)
+    public static PropertiesCollection Read(string path)
     {
-        var scan = new MetadataScan();
+        var scan = new PropertiesCollection(collecting: true);
         if (OperatingSystem.IsWindows())
         {
             WindowsPropertyReader.Read(path, scan);

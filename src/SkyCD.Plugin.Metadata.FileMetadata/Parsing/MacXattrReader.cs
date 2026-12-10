@@ -1,7 +1,6 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Runtime.InteropServices;
-using SkyCD.Plugin.MediaMetadata;
-using SkyCD.Plugin.MediaMetadata.Parsing;
 
 namespace SkyCD.Plugin.Metadata.FileMetadata.Parsing;
 
@@ -16,19 +15,19 @@ internal static class MacXattrReader
     private const string TagsAttribute = "com.apple.metadata:_kMDItemUserTags";
     private const string CommentAttribute = "com.apple.metadata:kMDItemFinderComment";
 
-    public static void Read(string path, MetadataScan scan)
+    public static void Read(string path, PropertiesCollection properties)
     {
         if (ReadAttribute(path, TagsAttribute) is { } tags)
         {
             foreach (var tag in BinaryPlistReader.ReadStrings(tags))
             {
-                scan.AddKeyword(tag);
+                properties[KnownPropertyKeys.Tags] = tag;
             }
         }
 
         if (ReadAttribute(path, CommentAttribute) is { } comment)
         {
-            scan.SetComment(BinaryPlistReader.ReadString(comment));
+            properties[KnownPropertyKeys.Comment] = BinaryPlistReader.ReadString(comment);
         }
     }
 
