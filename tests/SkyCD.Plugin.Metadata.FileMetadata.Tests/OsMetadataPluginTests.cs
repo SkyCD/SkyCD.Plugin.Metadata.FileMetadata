@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.IO;
 using System.Collections.Generic;
@@ -159,8 +160,8 @@ public sealed class OsMetadataPluginTests
 
         var result = await ReadAsync(file.Path);
 
-        Assert.Equal("café; beach", Text(result, FileMetadataSchema.Tags));
-        Assert.Equal("Été", Text(result, FileMetadataSchema.Comment));
+        Assert.Equal("café; beach", Text(result, KnownPropertyKeys.Tags));
+        Assert.Equal("Été", Text(result, KnownPropertyKeys.Comment));
     }
 
     [Fact]
@@ -180,8 +181,8 @@ public sealed class OsMetadataPluginTests
 
         var result = await ReadAsync(file.Path);
 
-        Assert.Equal("Red; Work", Text(result, FileMetadataSchema.Tags));
-        Assert.Equal("Note from Finder", Text(result, FileMetadataSchema.Comment));
+        Assert.Equal("Red; Work", Text(result, KnownPropertyKeys.Tags));
+        Assert.Equal("Note from Finder", Text(result, KnownPropertyKeys.Comment));
     }
 
     private const ushort VtI4 = 3;

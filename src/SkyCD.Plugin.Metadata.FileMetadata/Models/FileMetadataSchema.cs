@@ -15,18 +15,14 @@ public static class FileMetadataSchema
     public const string OsSchemaId = "skycd.file.os-metadata";
     public const int OsSchemaVersion = 2;
 
-    public const string Tags = KnownPropertyKeys.Tags;
-    public const string Comment = KnownPropertyKeys.Comment;
-    public const string Rating = KnownPropertyKeys.Rating;
-
     /// <summary>OS-assigned metadata can exist next to any file a user catalogues.</summary>
     public static readonly IReadOnlyList<string> AnyExtensions = ["*"];
 
     public static MediaMetadataSchema Os { get; } =
         new(OsSchemaId, OsSchemaVersion,
         [
-            new MediaMetadataField(Tags),
-            new MediaMetadataField(Comment),
-            new MediaMetadataField(Rating)
+            new MediaMetadataField(KnownPropertyKeys.Tags),
+            new MediaMetadataField(KnownPropertyKeys.Comment),
+            new MediaMetadataField(KnownPropertyKeys.Rating)
         ]);
 }
