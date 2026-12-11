@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using SkyCD.Plugin.MediaMetadata;
-using SkyCD.Plugin.MediaMetadata.Parsing;
 
 namespace SkyCD.Plugin.Metadata.FileMetadata.Parsing;
 
@@ -13,6 +11,8 @@ namespace SkyCD.Plugin.Metadata.FileMetadata.Parsing;
 /// </summary>
 internal static class BinaryPlistReader
 {
+    private const int MaxTagsPerArray = 64;
+
     private const int TrailerBytes = 32;
     private const int MaxObjects = 1 << 20;
 
@@ -28,7 +28,7 @@ internal static class BinaryPlistReader
             return values;
         }
 
-        for (var index = 0L; index < count && values.Count < MetadataScan.MaxTagCount; index++)
+        for (var index = 0L; index < count && values.Count < MaxTagsPerArray; index++)
         {
             var referencePosition = contentOffset + index * header.ObjectRefSize;
             if (!TryReadBigEndian(data, referencePosition, header.ObjectRefSize, out var reference) ||
@@ -130,9 +130,9 @@ internal static class BinaryPlistReader
         }
 
         var bytes = data.Slice((int)contentOffset, (int)byteCount);
-        text = StripColorSuffix(MetadataText.Clean(marker == 0x60
+        text = StripColorSuffix((marker == 0x60
             ? Encoding.BigEndianUnicode.GetString(bytes)
-            : Encoding.Latin1.GetString(bytes)));
+            : Encoding.Latin1.GetString(bytes)).Replace("\0", string.Empty, StringComparison.Ordinal).Trim());
         return text.Length > 0;
     }
 

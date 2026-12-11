@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using System;
 using System.Threading;
@@ -5,7 +6,6 @@ using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
 using SkyCD.Plugin.Metadata.FileMetadata.Models;
 using SkyCD.Plugin.Metadata.FileMetadata.Parsing;
-using SkyCD.Plugin.MediaMetadata.Parsing;
 
 namespace SkyCD.Plugin.Metadata.FileMetadata;
 
@@ -43,7 +43,7 @@ public sealed class OsMetadataPlugin : IMetadataGatherer
         if (!IsSupported(target, input, properties))
             return Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
-        MetadataScan scan;
+        PropertiesCollection scan;
         try
         {
             scan = OsMetadataReader.Read(target.Value);
@@ -51,16 +51,17 @@ public sealed class OsMetadataPlugin : IMetadataGatherer
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             // A file without readable shell metadata still belongs in the catalog.
-            scan = new MetadataScan();
+            scan = new PropertiesCollection(collecting: true);
         }
 
         input.Progress?.Report(new MediaProgress(1));
-        if (scan.Keywords.Count > 0)
-            properties[FileMetadataSchema.Tags] = string.Join("; ", scan.Keywords);
-        if (scan.Comment is not null)
-            properties[FileMetadataSchema.Comment] = scan.Comment;
-        if (scan.Rating is { } rating)
-            properties[FileMetadataSchema.Rating] = rating;
+        foreach (var (key, value) in scan)
+        {
+            if (value is not null)
+            {
+                properties[key] = value;
+            }
+        }
 
         return Task.FromResult(MetadataGatheringResult.Success(SourceId));
     }
