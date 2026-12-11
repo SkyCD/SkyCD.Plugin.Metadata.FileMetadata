@@ -55,7 +55,10 @@ public sealed class OsMetadataPlugin : IMetadataGatherer
         if (!ReferenceEquals(collected, properties))
         {
             foreach (var (key, value) in collected)
-                if (value is not null) properties[key] = value;
+            {
+                if (value is not null && (value is not string text || !string.IsNullOrWhiteSpace(text)))
+                    properties[key] = value;
+            }
         }
 
         input.Progress?.Report(new MediaProgress(1));

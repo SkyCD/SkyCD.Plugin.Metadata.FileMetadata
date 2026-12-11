@@ -19,12 +19,12 @@ internal static class MacXattrReader
     {
         if (ReadAttribute(path, TagsAttribute) is { } tags)
         {
-            OsMetadataReader.SetIfPresent(properties, KnownPropertyKeys.Tags, string.Join("; ", BinaryPlistReader.ReadStrings(tags)));
+            properties[KnownPropertyKeys.Tags] = string.Join("; ", BinaryPlistReader.ReadStrings(tags));
         }
 
         if (ReadAttribute(path, CommentAttribute) is { } comment)
         {
-            OsMetadataReader.SetIfPresent(properties, KnownPropertyKeys.Comment, BinaryPlistReader.ReadString(comment));
+            properties[KnownPropertyKeys.Comment] = BinaryPlistReader.ReadString(comment);
         }
     }
 

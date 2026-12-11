@@ -20,12 +20,12 @@ internal static class LinuxXattrReader
     {
         if (ReadAttribute(path, TagsAttribute) is { } tags)
         {
-            OsMetadataReader.SetIfPresent(properties, KnownPropertyKeys.Tags, LegacyEncoding.DecodeUtf8OrLatin1(tags));
+            properties[KnownPropertyKeys.Tags] = LegacyEncoding.DecodeUtf8OrLatin1(tags);
         }
 
         if (ReadAttribute(path, CommentAttribute) is { } comment)
         {
-            OsMetadataReader.SetIfPresent(properties, KnownPropertyKeys.Comment, LegacyEncoding.DecodeUtf8OrLatin1(comment));
+            properties[KnownPropertyKeys.Comment] = LegacyEncoding.DecodeUtf8OrLatin1(comment);
         }
     }
 

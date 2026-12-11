@@ -60,17 +60,17 @@ internal static class WindowsPropertyReader
 
             if (TryGetValue(store, KeywordsKey, out var keywords))
             {
-                OsMetadataReader.SetIfPresent(properties, KnownPropertyKeys.Tags, string.Join("; ", ReadStrings(ref keywords)));
+                properties[KnownPropertyKeys.Tags] = string.Join("; ", ReadStrings(ref keywords));
             }
 
             if (TryGetValue(store, CommentKey, out var comment))
             {
-                OsMetadataReader.SetIfPresent(properties, KnownPropertyKeys.Comment, ReadString(ref comment));
+                properties[KnownPropertyKeys.Comment] = ReadString(ref comment);
             }
 
             if (TryGetValue(store, RatingKey, out var rating))
             {
-                OsMetadataReader.SetIfPresent(properties, KnownPropertyKeys.Rating, ToStars(ReadInteger(ref rating)));
+                properties[KnownPropertyKeys.Rating] = ToStars(ReadInteger(ref rating));
             }
         }
         catch (Exception exception) when (exception is COMException or InvalidCastException or NotSupportedException)

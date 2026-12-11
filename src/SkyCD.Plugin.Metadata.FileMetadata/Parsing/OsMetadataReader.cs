@@ -22,9 +22,4 @@ internal static class OsMetadataReader
         }
 
     }
-    internal static void SetIfPresent(IPropertiesCollection properties, string key, object? value)
-    {
-        if (value is not null && (value is not string text || !string.IsNullOrWhiteSpace(text)))
-            properties[key] = value;
-    }
 }
