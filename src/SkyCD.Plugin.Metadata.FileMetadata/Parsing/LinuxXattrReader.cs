@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System;
 using System.Runtime.InteropServices;
 using SkyCD.Text.Encodings;
@@ -16,7 +16,7 @@ internal static class LinuxXattrReader
     private const string TagsAttribute = "user.xdg.tags";
     private const string CommentAttribute = "user.xdg.comment";
 
-    public static void Read(string path, PropertiesCollection properties)
+    public static void Read(string path, IPropertiesCollection properties)
     {
         if (ReadAttribute(path, TagsAttribute) is { } tags)
         {

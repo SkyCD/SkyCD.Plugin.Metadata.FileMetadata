@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -46,7 +46,7 @@ internal static class WindowsPropertyReader
     private static readonly PropertyKey CommentKey = new(SummaryInformation, 6);
     private static readonly PropertyKey RatingKey = new(ShellRating, 9);
 
-    public static void Read(string path, PropertiesCollection properties)
+    public static void Read(string path, IPropertiesCollection properties)
     {
         IPropertyStore? store = null;
         try
@@ -60,10 +60,7 @@ internal static class WindowsPropertyReader
 
             if (TryGetValue(store, KeywordsKey, out var keywords))
             {
-                foreach (var keyword in ReadStrings(ref keywords))
-                {
-                    properties[KnownPropertyKeys.Tags] = keyword;
-                }
+                properties[KnownPropertyKeys.Tags] = string.Join("; ", ReadStrings(ref keywords));
             }
 
             if (TryGetValue(store, CommentKey, out var comment))

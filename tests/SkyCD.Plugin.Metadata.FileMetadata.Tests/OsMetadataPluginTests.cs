@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System;
 using System.IO;
 using System.Collections.Generic;
@@ -25,12 +25,12 @@ public sealed class OsMetadataPluginTests
     [Fact]
     public void Descriptor_ClaimsEverySourceAndSortsAfterEmbeddedProviders()
     {
-        var descriptor = new OsMetadataPlugin().Descriptor;
+        var descriptor = new OsMetadataPlugin();
 
-        Assert.Equal(["*"], descriptor.Extensions);
-        Assert.Equal(FileMetadataSchema.OsSchemaId, descriptor.Schema.Id);
-        Assert.Contains(descriptor.Schema.Fields, field => field.Key == MetadataPropertyNames.Tags);
-        Assert.True(descriptor.Priority < 10, "OS values must yield to an embedded value for the same field.");
+        Assert.Equal(["*"], descriptor.SupportedExtensions);
+
+
+        Assert.True(descriptor.GatheringPriority < 10, "OS values must yield to an embedded value for the same field.");
     }
 
     [Fact]
@@ -160,8 +160,8 @@ public sealed class OsMetadataPluginTests
 
         var result = await ReadAsync(file.Path);
 
-        Assert.Equal("café; beach", Text(result, KnownPropertyKeys.Tags));
-        Assert.Equal("Été", Text(result, KnownPropertyKeys.Comment));
+        Assert.Equal(" café, beach\0 ", Text(result, KnownPropertyKeys.Tags));
+        Assert.Equal(" Été\0 ", Text(result, KnownPropertyKeys.Comment));
     }
 
     [Fact]

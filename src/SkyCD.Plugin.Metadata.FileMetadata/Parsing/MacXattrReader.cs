@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System;
 using System.Runtime.InteropServices;
 
@@ -15,14 +15,11 @@ internal static class MacXattrReader
     private const string TagsAttribute = "com.apple.metadata:_kMDItemUserTags";
     private const string CommentAttribute = "com.apple.metadata:kMDItemFinderComment";
 
-    public static void Read(string path, PropertiesCollection properties)
+    public static void Read(string path, IPropertiesCollection properties)
     {
         if (ReadAttribute(path, TagsAttribute) is { } tags)
         {
-            foreach (var tag in BinaryPlistReader.ReadStrings(tags))
-            {
-                properties[KnownPropertyKeys.Tags] = tag;
-            }
+            properties[KnownPropertyKeys.Tags] = string.Join("; ", BinaryPlistReader.ReadStrings(tags));
         }
 
         if (ReadAttribute(path, CommentAttribute) is { } comment)

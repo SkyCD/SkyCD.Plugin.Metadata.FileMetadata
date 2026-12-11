@@ -1,9 +1,9 @@
-using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Properties;
 using SkyCD.Plugin.Metadata.FileMetadata.Models;
 using SkyCD.Plugin.Metadata.FileMetadata.Parsing;
 
@@ -16,14 +16,11 @@ namespace SkyCD.Plugin.Metadata.FileMetadata;
 /// </summary>
 public sealed class OsMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => FileMetadataSchema.OsSchemaId;
     public string DisplayName => "Os Metadata";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) =>
-        input.FileName is not null && target.Kind == MetadataTargetKind.FilePath;
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.MatchesFile(SupportedExtensions, ContentTypes) &&
+        input.FileName is not null && input.Path is { } path && System.IO.Path.IsPathFullyQualified(path);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -31,8 +28,10 @@ public sealed class OsMetadataPlugin : IMetadataGatherer
 
     private const int ProviderPriority = 5;
 
-    public MediaDescriptor Descriptor => new(FileMetadataSchema.AnyExtensions, [],
-        FileMetadataSchema.Os, Priority: ProviderPriority);
+    public IReadOnlyList<string> SupportedExtensions => FileMetadataSchema.AnyExtensions;
+    private static IReadOnlyList<string> ContentTypes => [];
+    public int GatheringPriority => ProviderPriority;
+    public bool IsOptIn => false;
 
     public Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
@@ -40,29 +39,29 @@ public sealed class OsMetadataPlugin : IMetadataGatherer
         ArgumentNullException.ThrowIfNull(input);
         cancellationToken.ThrowIfCancellationRequested();
 
-        if (!IsSupported(target, input, properties))
+        if (!IsSupported(input))
             return Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
-        PropertiesCollection scan;
+        var collected = properties as IPropertiesCollection ?? new PropertiesCollection();
         try
         {
-            scan = OsMetadataReader.Read(target.Value);
+            OsMetadataReader.Read(input.Path!, collected);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             // A file without readable shell metadata still belongs in the catalog.
-            scan = new PropertiesCollection(collecting: true);
         }
 
-        input.Progress?.Report(new MediaProgress(1));
-        foreach (var (key, value) in scan)
+        if (!ReferenceEquals(collected, properties))
         {
-            if (value is not null)
+            foreach (var (key, value) in collected)
             {
-                properties[key] = value;
+                if (value is not null && (value is not string text || !string.IsNullOrWhiteSpace(text)))
+                    properties[key] = value;
             }
         }
 
+        input.Progress?.Report(new MediaProgress(1));
         return Task.FromResult(MetadataGatheringResult.Success(SourceId));
     }
 }
