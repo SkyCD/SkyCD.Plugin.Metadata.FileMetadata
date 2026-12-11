@@ -3,6 +3,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Properties;
 using SkyCD.Plugin.Metadata.FileMetadata.Models;
 using SkyCD.Plugin.Metadata.FileMetadata.Parsing;
 
@@ -41,17 +42,20 @@ public sealed class OsMetadataPlugin : IMetadataGatherer
         if (!IsSupported(input))
             return Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
+        var collected = properties as IPropertiesCollection ?? new PropertiesCollection();
         try
         {
-            OsMetadataReader.Read(target.Value, (key, value) =>
-            {
-                if (value is not null && (value is not string text || !string.IsNullOrWhiteSpace(text)))
-                    properties[key] = value;
-            });
+            OsMetadataReader.Read(input.Path!, collected);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             // A file without readable shell metadata still belongs in the catalog.
+        }
+
+        if (!ReferenceEquals(collected, properties))
+        {
+            foreach (var (key, value) in collected)
+                if (value is not null) properties[key] = value;
         }
 
         input.Progress?.Report(new MediaProgress(1));

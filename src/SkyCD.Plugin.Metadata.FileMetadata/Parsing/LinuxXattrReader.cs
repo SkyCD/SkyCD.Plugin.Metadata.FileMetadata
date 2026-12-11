@@ -16,16 +16,16 @@ internal static class LinuxXattrReader
     private const string TagsAttribute = "user.xdg.tags";
     private const string CommentAttribute = "user.xdg.comment";
 
-    public static void Read(string path, Action<string, object?> publish)
+    public static void Read(string path, IPropertiesCollection properties)
     {
         if (ReadAttribute(path, TagsAttribute) is { } tags)
         {
-            publish(KnownPropertyKeys.Tags, LegacyEncoding.DecodeUtf8OrLatin1(tags));
+            OsMetadataReader.SetIfPresent(properties, KnownPropertyKeys.Tags, LegacyEncoding.DecodeUtf8OrLatin1(tags));
         }
 
         if (ReadAttribute(path, CommentAttribute) is { } comment)
         {
-            publish(KnownPropertyKeys.Comment, LegacyEncoding.DecodeUtf8OrLatin1(comment));
+            OsMetadataReader.SetIfPresent(properties, KnownPropertyKeys.Comment, LegacyEncoding.DecodeUtf8OrLatin1(comment));
         }
     }
 

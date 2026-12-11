@@ -46,7 +46,7 @@ internal static class WindowsPropertyReader
     private static readonly PropertyKey CommentKey = new(SummaryInformation, 6);
     private static readonly PropertyKey RatingKey = new(ShellRating, 9);
 
-    public static void Read(string path, Action<string, object?> publish)
+    public static void Read(string path, IPropertiesCollection properties)
     {
         IPropertyStore? store = null;
         try
@@ -60,17 +60,17 @@ internal static class WindowsPropertyReader
 
             if (TryGetValue(store, KeywordsKey, out var keywords))
             {
-                publish(KnownPropertyKeys.Tags, string.Join("; ", ReadStrings(ref keywords)));
+                OsMetadataReader.SetIfPresent(properties, KnownPropertyKeys.Tags, string.Join("; ", ReadStrings(ref keywords)));
             }
 
             if (TryGetValue(store, CommentKey, out var comment))
             {
-                publish(KnownPropertyKeys.Comment, ReadString(ref comment));
+                OsMetadataReader.SetIfPresent(properties, KnownPropertyKeys.Comment, ReadString(ref comment));
             }
 
             if (TryGetValue(store, RatingKey, out var rating))
             {
-                publish(KnownPropertyKeys.Rating, ToStars(ReadInteger(ref rating)));
+                OsMetadataReader.SetIfPresent(properties, KnownPropertyKeys.Rating, ToStars(ReadInteger(ref rating)));
             }
         }
         catch (Exception exception) when (exception is COMException or InvalidCastException or NotSupportedException)
