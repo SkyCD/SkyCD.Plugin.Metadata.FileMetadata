@@ -18,7 +18,7 @@ public static class FileMetadataSchema
     /// <summary>OS-assigned metadata can exist next to any file a user catalogues.</summary>
     public static readonly IReadOnlyList<string> AnyExtensions = ["*"];
 
-    public static MediaMetadataSchema Os { get; } =
+    public static MediaDescriptor Os { get; } =
         new(OsSchemaId, OsSchemaVersion,
         [
             KnownPropertyKeys.Tags,
