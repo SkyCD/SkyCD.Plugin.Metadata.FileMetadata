@@ -15,7 +15,7 @@ namespace SkyCD.Plugin.Metadata.FileMetadata;
 /// </summary>
 public sealed class OsMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => OutputSchemaId;
+    public string SourceId => FileMetadataSchema.OsSchemaId;
     public string DisplayName => "Os Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
@@ -28,10 +28,6 @@ public sealed class OsMetadataPlugin : IMetadataGatherer
 
     private const int ProviderPriority = 5;
 
-    public string OutputSchemaId => FileMetadataSchema.OsSchemaId;
-    public int OutputSchemaVersion => FileMetadataSchema.OsSchemaVersion;
-    public IReadOnlyList<string> OutputPropertyKeys => FileMetadataSchema.OsPropertyKeys;
-    public IReadOnlyDictionary<string, string>? OutputUnits => null;
     public IReadOnlyList<string> SupportedExtensions => FileMetadataSchema.AnyExtensions;
     public IReadOnlyList<string> SupportedContentTypes => [];
     public int GatheringPriority => ProviderPriority;

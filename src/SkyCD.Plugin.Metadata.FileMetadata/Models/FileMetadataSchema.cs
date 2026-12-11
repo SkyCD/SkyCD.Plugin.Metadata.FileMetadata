@@ -13,14 +13,8 @@ public static class FileMetadataSchema
 {
     /// <summary>Tags, comment and rating a user assigned through the operating system.</summary>
     public const string OsSchemaId = "skycd.file.os-metadata";
-    public const int OsSchemaVersion = 2;
 
     /// <summary>OS-assigned metadata can exist next to any file a user catalogues.</summary>
     public static readonly IReadOnlyList<string> AnyExtensions = ["*"];
 
-    public static readonly IReadOnlyList<string> OsPropertyKeys = [
-        KnownPropertyKeys.Tags,
-        KnownPropertyKeys.Comment,
-        KnownPropertyKeys.Rating
-    ];
 }

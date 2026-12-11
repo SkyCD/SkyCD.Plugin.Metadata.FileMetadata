@@ -28,8 +28,8 @@ public sealed class OsMetadataPluginTests
         var descriptor = new OsMetadataPlugin();
 
         Assert.Equal(["*"], descriptor.SupportedExtensions);
-        Assert.Equal(FileMetadataSchema.OsSchemaId, descriptor.OutputSchemaId);
-        Assert.Contains(MetadataPropertyNames.Tags, descriptor.OutputPropertyKeys);
+
+
         Assert.True(descriptor.GatheringPriority < 10, "OS values must yield to an embedded value for the same field.");
     }
 
