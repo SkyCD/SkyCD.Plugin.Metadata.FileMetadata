@@ -193,7 +193,7 @@ public sealed class OsMetadataPluginTests
     private static async Task<Dictionary<string, object>> ReadAsync(string path,
         IProgress<MediaProgress>? progress = null, CancellationToken cancellationToken = default)
     {
-        using var input = new MetadataGatheringInput(path) { Progress = progress };
+        using var input = new MetadataGatheringInput(path) { Progress = progress, Target = MetadataTarget.FilePath(path) };
         var properties = new Dictionary<string, object>();
         await new OsMetadataPlugin().GatherAsync(new MetadataTarget(MetadataTargetKind.FilePath, path),
             properties, input, cancellationToken);

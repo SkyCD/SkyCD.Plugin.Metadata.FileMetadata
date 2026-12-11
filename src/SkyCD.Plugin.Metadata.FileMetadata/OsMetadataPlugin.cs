@@ -17,10 +17,9 @@ public sealed class OsMetadataPlugin : IMetadataGatherer
 {
     public string SourceId => FileMetadataSchema.OsSchemaId;
     public string DisplayName => "Os Metadata";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) =>
-        input.FileName is not null && target.Kind == MetadataTargetKind.FilePath;
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.MatchesFile(SupportedExtensions, ContentTypes) &&
+        input.FileName is not null && input.Target?.Kind == MetadataTargetKind.FilePath;
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -29,7 +28,7 @@ public sealed class OsMetadataPlugin : IMetadataGatherer
     private const int ProviderPriority = 5;
 
     public IReadOnlyList<string> SupportedExtensions => FileMetadataSchema.AnyExtensions;
-    public IReadOnlyList<string> SupportedContentTypes => [];
+    private static IReadOnlyList<string> ContentTypes => [];
     public int GatheringPriority => ProviderPriority;
     public bool IsOptIn => false;
 
@@ -39,7 +38,7 @@ public sealed class OsMetadataPlugin : IMetadataGatherer
         ArgumentNullException.ThrowIfNull(input);
         cancellationToken.ThrowIfCancellationRequested();
 
-        if (!IsSupported(target, input, properties))
+        if (!IsSupported(input))
             return Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
         try
