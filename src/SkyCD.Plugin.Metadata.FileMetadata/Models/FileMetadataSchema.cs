@@ -21,8 +21,8 @@ public static class FileMetadataSchema
     public static MediaMetadataSchema Os { get; } =
         new(OsSchemaId, OsSchemaVersion,
         [
-            new MediaMetadataField(KnownPropertyKeys.Tags),
-            new MediaMetadataField(KnownPropertyKeys.Comment),
-            new MediaMetadataField(KnownPropertyKeys.Rating)
+            KnownPropertyKeys.Tags,
+            KnownPropertyKeys.Comment,
+            KnownPropertyKeys.Rating
         ]);
 }

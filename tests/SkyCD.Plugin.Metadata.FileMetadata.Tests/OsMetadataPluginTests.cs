@@ -29,7 +29,7 @@ public sealed class OsMetadataPluginTests
 
         Assert.Equal(["*"], descriptor.Extensions);
         Assert.Equal(FileMetadataSchema.OsSchemaId, descriptor.Schema.Id);
-        Assert.Contains(descriptor.Schema.Fields, field => field.Key == MetadataPropertyNames.Tags);
+        Assert.Contains(MetadataPropertyNames.Tags, descriptor.Schema.PropertyKeys);
         Assert.True(descriptor.Priority < 10, "OS values must yield to an embedded value for the same field.");
     }
 
