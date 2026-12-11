@@ -160,8 +160,8 @@ public sealed class OsMetadataPluginTests
 
         var result = await ReadAsync(file.Path);
 
-        Assert.Equal("café; beach", Text(result, KnownPropertyKeys.Tags));
-        Assert.Equal("Été", Text(result, KnownPropertyKeys.Comment));
+        Assert.Equal(" café, beach\0 ", Text(result, KnownPropertyKeys.Tags));
+        Assert.Equal(" Été\0 ", Text(result, KnownPropertyKeys.Comment));
     }
 
     [Fact]

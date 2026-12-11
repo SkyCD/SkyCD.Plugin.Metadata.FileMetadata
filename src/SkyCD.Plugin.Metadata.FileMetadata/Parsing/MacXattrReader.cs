@@ -15,19 +15,16 @@ internal static class MacXattrReader
     private const string TagsAttribute = "com.apple.metadata:_kMDItemUserTags";
     private const string CommentAttribute = "com.apple.metadata:kMDItemFinderComment";
 
-    public static void Read(string path, PropertiesCollection properties)
+    public static void Read(string path, Action<string, object?> publish)
     {
         if (ReadAttribute(path, TagsAttribute) is { } tags)
         {
-            foreach (var tag in BinaryPlistReader.ReadStrings(tags))
-            {
-                properties[KnownPropertyKeys.Tags] = tag;
-            }
+            publish(KnownPropertyKeys.Tags, string.Join("; ", BinaryPlistReader.ReadStrings(tags)));
         }
 
         if (ReadAttribute(path, CommentAttribute) is { } comment)
         {
-            properties[KnownPropertyKeys.Comment] = BinaryPlistReader.ReadString(comment);
+            publish(KnownPropertyKeys.Comment, BinaryPlistReader.ReadString(comment));
         }
     }
 

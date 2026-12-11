@@ -1,4 +1,3 @@
-using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using System;
 using System.Threading;
@@ -43,26 +42,20 @@ public sealed class OsMetadataPlugin : IMetadataGatherer
         if (!IsSupported(target, input, properties))
             return Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
-        PropertiesCollection scan;
         try
         {
-            scan = OsMetadataReader.Read(target.Value);
+            OsMetadataReader.Read(target.Value, (key, value) =>
+            {
+                if (value is not null && (value is not string text || !string.IsNullOrWhiteSpace(text)))
+                    properties[key] = value;
+            });
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             // A file without readable shell metadata still belongs in the catalog.
-            scan = new PropertiesCollection(collecting: true);
         }
 
         input.Progress?.Report(new MediaProgress(1));
-        foreach (var (key, value) in scan)
-        {
-            if (value is not null)
-            {
-                properties[key] = value;
-            }
-        }
-
         return Task.FromResult(MetadataGatheringResult.Success(SourceId));
     }
 }
