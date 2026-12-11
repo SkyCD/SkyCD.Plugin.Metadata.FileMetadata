@@ -25,12 +25,12 @@ public sealed class OsMetadataPluginTests
     [Fact]
     public void Descriptor_ClaimsEverySourceAndSortsAfterEmbeddedProviders()
     {
-        var descriptor = new OsMetadataPlugin().Descriptor;
+        var descriptor = new OsMetadataPlugin();
 
-        Assert.Equal(["*"], descriptor.Extensions);
-        Assert.Equal(FileMetadataSchema.OsSchemaId, descriptor.SchemaId);
-        Assert.Contains(MetadataPropertyNames.Tags, descriptor.PropertyKeys);
-        Assert.True(descriptor.Priority < 10, "OS values must yield to an embedded value for the same field.");
+        Assert.Equal(["*"], descriptor.FileExtensions);
+        Assert.Equal(FileMetadataSchema.OsSchemaId, descriptor.OutputSchemaId);
+        Assert.Contains(MetadataPropertyNames.Tags, descriptor.OutputPropertyKeys);
+        Assert.True(descriptor.FilePriority < 10, "OS values must yield to an embedded value for the same field.");
     }
 
     [Fact]

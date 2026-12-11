@@ -15,11 +15,9 @@ namespace SkyCD.Plugin.Metadata.FileMetadata;
 /// </summary>
 public sealed class OsMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.SchemaId;
+    public string SourceId => OutputSchemaId;
     public string DisplayName => "Os Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
         IDictionary<string, object> properties) =>
         input.FileName is not null && target.Kind == MetadataTargetKind.FilePath;
@@ -30,7 +28,14 @@ public sealed class OsMetadataPlugin : IMetadataGatherer
 
     private const int ProviderPriority = 5;
 
-    public MediaDescriptor Descriptor => FileMetadataSchema.Os with { Extensions = FileMetadataSchema.AnyExtensions, Priority = ProviderPriority };
+    public string OutputSchemaId => FileMetadataSchema.OsSchemaId;
+    public int OutputSchemaVersion => FileMetadataSchema.OsSchemaVersion;
+    public IReadOnlyList<string> OutputPropertyKeys => FileMetadataSchema.OsPropertyKeys;
+    public IReadOnlyDictionary<string, string>? OutputUnits => null;
+    public IReadOnlyList<string> FileExtensions => FileMetadataSchema.AnyExtensions;
+    public IReadOnlyList<string> FileContentTypes => [];
+    public int FilePriority => ProviderPriority;
+    public bool IsFileOptIn => false;
 
     public Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
