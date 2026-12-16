@@ -55,7 +55,3 @@ Install the plugin, then scan or rescan the media you cataloged. The plugin insp
       dotnet test tests/SkyCD.Plugin.Metadata.FileMetadata.Tests/SkyCD.Plugin.Metadata.FileMetadata.Tests.csproj -c Release --no-build
 
 - Platform tests write real Windows shell properties, Linux extended attributes or macOS Finder attributes using the same APIs the file managers use, and skip themselves on other operating systems. Run the tests on Windows, Linux or macOS to exercise the matching reader; the contract tests run everywhere.
-
-## License
-
-[MIT](LICENSE). Bundled dependencies retain their own licenses.
