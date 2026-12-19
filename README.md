@@ -12,7 +12,7 @@ Tags, comments and star ratings assigned through the operating system usually li
 
 It applies to every file type and collects three fields:
 
-- **Tags**: Windows keywords, the `user.xdg.tags` extended attribute used by XDG-aware file managers such as KDE Dolphin, and Finder tags. On Windows and macOS multiple tags are joined with `; `. macOS color suffixes are stripped.
+- **Tags**: Windows keywords, the `user.xdg.tags` extended attribute used by XDG-aware file managers such as KDE Dolphin, and Finder tags. On Windows and macOS multiple tags are joined with a semicolon and a space. macOS color suffixes are stripped.
 - **Comment**: the Explorer Details comment, `user.xdg.comment` on Linux, and the Finder comment on macOS.
 - **Rating**: star ratings from the Windows Details tab, normalized to one to five stars.
 
