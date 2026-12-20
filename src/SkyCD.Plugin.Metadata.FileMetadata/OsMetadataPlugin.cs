@@ -22,10 +22,6 @@ public sealed class OsMetadataPlugin : IMetadataGatherer
         input.MatchesFile(SupportedExtensions, ContentTypes) &&
         input.FileName is not null && input.Path is { } path && System.IO.Path.IsPathFullyQualified(path);
 
-    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
-
     private const int ProviderPriority = 5;
 
     public IReadOnlyList<string> SupportedExtensions => FileMetadataSchema.AnyExtensions;
@@ -33,8 +29,8 @@ public sealed class OsMetadataPlugin : IMetadataGatherer
     public int GatheringPriority => ProviderPriority;
     public bool IsOptIn => false;
 
-    public Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
-        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
+    public Task<MetadataGatheringResult> GatherAsync(MetadataGatheringInput input, IDictionary<string, object> properties,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
         cancellationToken.ThrowIfCancellationRequested();

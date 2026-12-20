@@ -80,8 +80,8 @@ public sealed class OsMetadataPluginTests
     public async Task NullContext_IsRejected()
     {
         await Assert.ThrowsAsync<ArgumentNullException>(() =>
-            new OsMetadataPlugin().GatherAsync(new MetadataTarget(MetadataTargetKind.FilePath, "test.bin"),
-                new Dictionary<string, object>(), null!, CancellationToken.None));
+            new OsMetadataPlugin().GatherAsync(null!,
+                new Dictionary<string, object>(), CancellationToken.None));
     }
 
     [Fact]
@@ -195,8 +195,7 @@ public sealed class OsMetadataPluginTests
     {
         using var input = new MetadataGatheringInput(path) { Progress = progress };
         var properties = new Dictionary<string, object>();
-        await new OsMetadataPlugin().GatherAsync(new MetadataTarget(MetadataTargetKind.FilePath, path),
-            properties, input, cancellationToken);
+        await new OsMetadataPlugin().GatherAsync(input, properties, cancellationToken);
         return properties;
     }
 
