@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
+using SkyCD.SDK.Database.Catalog.Properties;
 using SkyCD.Plugin.Metadata.FileMetadata.Models;
 using SkyCD.Plugin.Metadata.FileMetadata.Parsing;
 
@@ -14,7 +14,7 @@ namespace SkyCD.Plugin.Metadata.FileMetadata;
 /// Explorer Details tab on Windows, XDG extended attributes on Linux and Finder tags on macOS. These values
 /// are not stored in the file bytes, so they are read by path while the source is available locally.
 /// </summary>
-public sealed class OsMetadataPlugin : IMetadataGatherer
+public sealed class OsMetadataPlugin : IMetadataGathererCapability
 {
     public string SourceId => FileMetadataSchema.OsSchemaId;
     public string DisplayName => "Os Metadata";
