@@ -1,0 +1,2 @@
+SkyCD.Text.Encodings 1.1.0
+Source: https://github.com/SkyCD/SkyCD.Text.Encodings
